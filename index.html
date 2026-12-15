@@ -307,7 +307,7 @@ function shoppingReferences(dish){
 }
 function shoppingItemText(entry,dish){
  const overrides=(trialMode?TRIAL_SHOP_SPLITS:SHOP_SPLITS)[entry.gi+':'+entry.i];
- return dish>=0&&overrides&&overrides[dish]?overrides[dish]:entry.item;
+ return dish>=0&&overrides&&overrides[dish]?entry.item+' — Voor dit gerecht: '+overrides[dish]:entry.item;
 }
 function dishShoppingRow(entry,dish){
  const key=checklistKey('shopping',entry.gi,entry.i),checked=!!done[key];
