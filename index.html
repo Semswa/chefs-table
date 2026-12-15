@@ -296,7 +296,7 @@ function chooseDishPhoto(dish,choice,where,button) {
   renderRecipe();
   return;
  }
- if(where!=='cook'||dish!==cookDish)return;
+ if(where!=='cook'||(trialMode&&dish!==cookDish))return;
  cookPhotoChoice[dish]=choice;
  const wrap=button.closest('.plate-photo-wrap');
  if(!wrap)return;
@@ -500,7 +500,7 @@ document.getElementById('cook').innerHTML=`<div class="sectiontitle"><div><div c
 // Dagplanning: originele stap-ID's behouden voor gedeelde voortgang.
 const cookDates=['DI','WO','DO','VR','ZA'];
 const cookDayNames={DI:'Dinsdag 15',WO:'Woensdag 16',DO:'Donderdag 17',VR:'Vrijdag 18',ZA:'Zaterdag 19'};
-let cookDay=(()=>{let day=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Amsterdam',day:'numeric'}).format(new Date());return ({15:'DI',16:'WO',17:'DO',18:'VR',19:'ZA'})[day]||'DI'})(),dayDish=-1;
+let cookDay=(()=>{let day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return ({'2026-12-15':'DI','2026-12-16':'WO','2026-12-17':'DO','2026-12-18':'VR','2026-12-19':'ZA'})[day]||'DI'})(),dayDish=-1;
 const dayExtras=[
  {day:'DI',dish:4,id:'freeze-check',text:'Controleer TGT van kip en kabeljauw. Vries zo nodig direct in kleine verpakkingen in; label met gerecht en datum.',store:'Vriezer / koelkast volgens etiket'},
  {day:'WO',dish:4,id:'thaw-chicken',text:'Controleer de kip. Begin zo nodig met ontdooien van grote porties in de koelkast, in lekdichte bakken onderin.',store:'Koelkast ≤ 4 °C'},
@@ -522,10 +522,10 @@ function dayRows(day,dish){
  if(dish===4&&j===1&&i===6)return;
  if(seen.has(plain))return;seen.add(plain);
  let k=kitchenKey(dish,j,i);
- let store=day==='ZA'?'Direct afwerken / serveren':/invriezen|vries (vandaag|dezelfde dag|in)/i.test(plain)?'Vriezer −18 °C':/luchtdicht|bewaar droog/i.test(plain)?'Droog en luchtdicht':/koelkast|gekoeld|ontdooien|koel bewaren/i.test(plain)?'Koelkast ≤ 4 °C':'Volg de volgende bereidingsstap';
+ let store=dish===2&&j===0&&i===3?'Soep: vriezer −18 °C · noten: droog en luchtdicht':day==='ZA'?'Direct afwerken / serveren':/invriezen|vries (vandaag|dezelfde dag|in)/i.test(plain)?'Vriezer −18 °C':/luchtdicht|bewaar droog/i.test(plain)?'Droog en luchtdicht':/koelkast|gekoeld|ontdooien|koel bewaren/i.test(plain)?'Koelkast ≤ 4 °C':'Volg de volgende bereidingsstap';
  rows.push({k,st:plain,tag:(st.match(/^\[([^\]]+)\]/)||[])[1]||'',variant:j===0?(dish===1?'Zalm':dish===3?'Visravioli':dish===4?'Coq au vin / gezamenlijk':'Gezamenlijk'):v.title,store});
  }));
- dayExtras.filter(x=>x.day===day&&x.dish===dish).forEach(x=>{let row={k:'cook|day|'+x.id,st:x.text,tag:'Controle / voorbereiding',variant:'Gezamenlijk',store:x.store};if(day==='ZA'||x.id==='freeze-check')rows.unshift(row);else rows.push(row)});
+ dayExtras.filter(x=>x.day===day&&x.dish===dish).forEach(x=>{let row={k:'cook|day|'+x.id,st:x.text,tag:'Controle / voorbereiding',variant:'Gezamenlijk',store:x.store};if(day==='ZA'||x.id==='freeze-check'||x.id==='thaw-puree')rows.unshift(row);else rows.push(row)});
  return rows;
 }
 function renderCook(){
